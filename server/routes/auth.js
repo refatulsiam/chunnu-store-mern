@@ -51,6 +51,15 @@ router.get('/customer/me', requireCustomer, (req, res) => {
 });
 
 // ---------- অ্যাডমিন ----------
+// সুপার অ্যাডমিন আছে কিনা জানা — লগইন পেজে "প্রথম সুপার অ্যাডমিন বানান"
+// বোতামটা শুধু তখনই দেখাবে যখন ডেটাবেজে কোনো অ্যাডমিন নেই।
+router.get('/admin/setup-status', async (req, res) => {
+  try {
+    const count = await Admin.countDocuments();
+    res.json({ exists: count > 0 });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 // প্রথম সুপার অ্যাডমিন বানানো: শুধু তখনই চলবে যখন ডেটাবেজে কোনো অ্যাডমিনই নেই।
 // একবার বানানো হয়ে গেলে এই রুট আর কাজ করবে না — এরপর নতুন অ্যাডমিন বানাবে সুপার অ্যাডমিন।
 router.post('/admin/setup-super', async (req, res) => {
