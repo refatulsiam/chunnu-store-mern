@@ -24,6 +24,7 @@ export default function AdminPanel({ onBack }) {
   const [catName, setCatName] = useState('');
   const [shopInfo, setShopInfo] = useState({ name: 'চুন্নু স্টোর', address: '', phone: '', hours: '', deliveryArea: '' });
   const [newAdmin, setNewAdmin] = useState({ name: '', phone: '', password: '', role: 'orders' });
+  const [newPassword, setNewPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
   const headers = () => authHeaders(token);
@@ -89,6 +90,15 @@ export default function AdminPanel({ onBack }) {
       setToken(r.data.token); setAdmin(r.data.admin);
       setMsg('সুপার অ্যাডমিন বানানো হয়েছে — আপনিই মালিক। এই লগইন দিয়ে পরে অন্য অ্যাডমিন বানাতে পারবেন।');
     } catch (e2) { setErr(e2.message); } finally { setLoading(false); }
+  }
+
+  async function submitChangePassword(e) {
+    e.preventDefault(); setErr(''); setMsg('');
+    try {
+      await api.post('/auth/admin/change-password', { password: newPassword }, { headers: headers() });
+      setNewPassword('');
+      setMsg('পাসওয়ার্ড বদলে গেছে — পরেরবার এই নতুন পাসওয়ার্ড দিয়ে লগইন করবেন');
+    } catch (e2) { setErr(e2.message); }
   }
 
   function logout() {
@@ -214,6 +224,14 @@ export default function AdminPanel({ onBack }) {
       </div>
       {msg && <div className="msg">{msg}</div>}
       {err && <div className="err">{err}</div>}
+
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>নিজের পাসওয়ার্ড বদলান</h3>
+        <form onSubmit={submitChangePassword} className="row">
+          <input style={{ flex: 1 }} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)" required />
+          <button>পাসওয়ার্ড বদলান</button>
+        </form>
+      </div>
 
       {stats && (
         <div className="stats">
