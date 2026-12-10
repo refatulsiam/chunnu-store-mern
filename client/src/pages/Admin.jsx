@@ -9,6 +9,7 @@ export default function AdminPanel({ onBack }) {
   const [tab, setTab] = useState('orders');
   const [login, setLogin] = useState({ phone: '', password: '' });
   const [setup, setSetup] = useState(false);
+  const [hasAdmin, setHasAdmin] = useState(null); // null = এখনো চেক হয়নি, true/false = চেকের ফল
   const [setupForm, setSetupForm] = useState({ name: '', phone: '', password: '' });
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
@@ -35,6 +36,15 @@ export default function AdminPanel({ onBack }) {
       .catch(() => { setToken(''); localStorage.removeItem(ADMIN_TOKEN_KEY); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+
+  // লগইন পেজে সুপার অ্যাডমিন আছে কিনা চেক করা — থাকলে "প্রথম সুপার
+  // অ্যাডমিন বানান" বোতামটা আর দেখাবে না।
+  useEffect(() => {
+    if (admin) return;
+    api.get('/auth/admin/setup-status')
+      .then((r) => setHasAdmin(r.data.exists))
+      .catch(() => setHasAdmin(null));
+  }, [admin]);
 
   async function refreshAll() {
     try {
@@ -162,7 +172,9 @@ export default function AdminPanel({ onBack }) {
               <input type="password" value={login.password} onChange={(e) => setLogin({ ...login, password: e.target.value })} required />
               <div style={{ marginTop: 12 }}><button disabled={loading}>অ্যাডমিন লগইন</button></div>
             </form>
-            <p className="muted">এখনো কোনো অ্যাডমিন বানানো হয়নি? <button className="ghost" onClick={() => setSetup(true)}>প্রথম সুপার অ্যাডমিন বানান</button></p>
+            {hasAdmin === false && (
+              <p className="muted">এখনো কোনো অ্যাডমিন বানানো হয়নি? <button className="ghost" onClick={() => setSetup(true)}>প্রথম সুপার অ্যাডমিন বানান</button></p>
+            )}
           </div>
         ) : (
           <div>
