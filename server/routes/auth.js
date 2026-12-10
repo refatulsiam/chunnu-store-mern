@@ -91,6 +91,18 @@ router.post('/admin/login', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// লগইন করা অ্যাডমিনের নিজের পাসওয়ার্ড বদলানো — পুরনো পাসওয়ার্ড
+// মনে না থাকলে এটা কাজে লাগবে না, তবে ভবিষ্যতে পাসওয়ার্ড বদলাতে এটাই লাগবে।
+router.post('/admin/change-password', requireAdmin(), async (req, res) => {
+  try {
+    const password = String(req.body.password || '');
+    if (password.length < 4) return res.status(400).json({ error: 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে' });
+    req.admin.passwordHash = await bcrypt.hash(password, 10);
+    await req.admin.save();
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 router.get('/admin/me', requireAdmin(), (req, res) => {
   const a = req.admin;
   res.json({ _id: a._id, name: a.name, phone: a.phone, role: a.role });
